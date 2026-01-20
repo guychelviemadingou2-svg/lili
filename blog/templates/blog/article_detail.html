@@ -1,0 +1,191 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ article.title }} - Interactive Blog{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Article Content -->
+            <div class="card mb-4" style="border: none; position: relative; overflow: hidden;">
+                <div class="card-body" style="padding: 2.5rem;">
+                    {% if article.image %}
+                        <div class="mb-4" style="margin-left: -2.5rem; margin-right: -2.5rem; margin-top: -2.5rem;">
+                            <img src="{{ article.image.url }}" alt="Article" class="card-img-top" alt="Article" style="height: 400px; object-fit: cover; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                        </div>
+                    {% endif %}
+                    
+                    <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border-left: 5px solid #6366f1;">
+                        <h1 style="margin-bottom: 1rem; font-size: 2.3rem; color: #1f2937;">{{ article.title }}</h1>
+                        <div class="article-meta" style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.2rem;">👤</span>
+                                <div>
+                                    <div style="font-size: 0.75rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Auteur</div>
+                                    <div style="font-weight: 900; color: #6366f1;">{{ article.author.username }}</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-size: 1.2rem;">📅</span>
+                                <div>
+                                    <div style="font-size: 0.75rem; color: #6b7280; font-weight: 700; text-transform: uppercase;">Publié</div>
+                                    <div style="font-weight: 900;">{{ article.created_at|date:"d M Y" }} à {{ article.created_at|date:"H:i" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Article Stats -->
+                    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'toggle_like' article.pk %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-like {% if user_liked %}liked{% endif %}" style="background: linear-gradient(135deg, {% if user_liked %}#ec4899 0%, #db2777{% else %}#6366f1 0%, #8b5cf6{% endif %} 100%); color: white; font-weight: 900; letter-spacing: 0.5px;">
+                                    ❤️ {{ article.likes.count }} Likes
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="badge-custom" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%); padding: 0.8rem 1rem;">❤️ {{ article.likes.count }} Likes</div>
+                        {% endif %}
+                        <div class="badge-custom" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(236, 72, 153, 0.08) 100%); color: #8b5cf6; border-color: rgba(139, 92, 246, 0.3); padding: 0.8rem 1rem;">💬 {{ article.total_comments }} Commentaires</div>
+                    </div>
+
+                    <!-- Article Content -->
+                    <div class="article-content mb-4" style="padding: 2rem 0; font-size: 1.05rem; line-height: 2; color: #1f2937;">
+                        {{ article.content|linebreaks }}
+                    </div>
+                    <!-- Edit/Delete Buttons -->
+                    {% if user.is_authenticated and user == article.author %}
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'edit_article' article.pk %}" class="btn btn-warning" style="font-weight: 900;">✏️ Modifier l'Article</a>
+                            <a href="{% url 'delete_article' article.pk %}" class="btn btn-danger" style="font-weight: 900;">🗑️ Supprimer l'Article</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="card" style="border: none;">
+                <div class="card-header" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none;">
+                    <h5 class="mb-0" style="color: white; font-weight: 900; letter-spacing: 0.5px;">💬 Commentaires ({{ article.total_comments }})</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Comment Form -->
+                    {% if user.is_authenticated %}
+                        <div class="mb-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); padding: 1.5rem; border-radius: 12px; border: 2px solid rgba(99, 102, 241, 0.1);">
+                            <h6 style="font-weight: 900; margin-bottom: 1rem; color: #1f2937; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.85rem;">✍️ Ajouter un Commentaire</h6>
+                            <form method="post" action="{% url 'article_detail' article.pk %}">
+                                {% csrf_token %}
+                                <div class="form-group mb-3">
+                                    {{ form.body }}
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="font-weight: 900; width: 100%;">📤 Publier Commentaire</button>
+                            </form>
+                        </div>
+                        <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0;">
+                    {% else %}
+                        <div class="alert alert-info mb-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: none; border-left: 5px solid #6366f1;">
+                            🔐 <a href="{% url 'login' %}" style="font-weight: 900; color: #6366f1;">Connectez-vous</a> ou <a href="{% url 'signup' %}" style="font-weight: 900; color: #6366f1;">inscrivez-vous</a> pour commenter.
+                        </div>
+                        <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0;">
+                    {% endif %}
+
+                    <!-- Comments List -->
+                    {% if comments %}
+                        <div style="max-height: 800px; overflow-y: auto;">
+                            {% for comment in comments %}
+                                <div class="comment-item">
+                                    <div class="comment-header">
+                                        <div>
+                                            <span class="comment-author" style="font-size: 1rem;">👤 {{ comment.author.username }}</span>
+                                            <span class="comment-time">{{ comment.created_at|date:"d M Y H:i" }}</span>
+                                        </div>
+                                        {% if user.is_authenticated and user == comment.author %}
+                                            <a href="{% url 'delete_comment' comment.pk %}" class="btn btn-sm btn-danger" style="font-weight: 900;">🗑️ Supprimer</a>
+                                        {% endif %}
+                                    </div>
+                                    <p class="comment-body" style="margin-bottom: 1rem;">{{ comment.body|linebreaks }}</p>
+
+                                    <!-- Reply Button -->
+                                    {% if user.is_authenticated %}
+                                        <a href="{% url 'reply_comment' article.pk comment.pk %}" class="btn btn-sm btn-outline-primary" style="font-weight: 900; letter-spacing: 0.3px;">
+                                            ↩️ Répondre
+                                        </a>
+                                    {% endif %}
+
+                                    <!-- Replies -->
+                                    {% if comment.replies.all %}
+                                        {% for reply in comment.replies.all %}
+                                            <div class="comment-reply">
+                                                <div class="comment-header">
+                                                    <div>
+                                                        <span class="comment-author" style="font-size: 0.95rem;">👤 {{ reply.author.username }}</span>
+                                                        <span class="comment-time">{{ reply.created_at|date:"d M Y H:i" }}</span>
+                                                    </div>
+                                                    {% if user.is_authenticated and user == reply.author %}
+                                                        <a href="{% url 'delete_comment' reply.pk %}" class="btn btn-sm btn-danger" style="font-weight: 900;">🗑️ Supprimer</a>
+                                                    {% endif %}
+                                                </div>
+                                                <p class="comment-body" style="margin-bottom: 1rem;">{{ reply.body|linebreaks }}</p>
+
+                                                {% if user.is_authenticated %}
+                                                    <a href="{% url 'reply_comment' article.pk comment.pk %}" class="btn btn-sm btn-outline-primary" style="font-weight: 900; letter-spacing: 0.3px;">
+                                                        ↩️ Répondre
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-content">
+                            <div style="font-size: 2.5rem; margin-bottom: 1rem;">💭</div>
+                            <p style="color: var(--text-secondary); font-size: 1rem; font-weight: 600;">Soyez le premier à commenter cet article!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-4" style="background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); position: sticky; top: 90px;">
+                <div class="card-header" style="background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); border: none;">
+                    <h5 class="mb-0" style="color: white; font-weight: 900; letter-spacing: 0.5px;">📖 Informations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3" style="padding: 1.2rem; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border-radius: 10px; border-left: 5px solid #6366f1;">
+                        <div style="font-size: 0.75rem; color: #6b7280; font-weight: 900; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Auteur</div>
+                        <div style="font-weight: 900; color: #6366f1; font-size: 1.1rem;">{{ article.author.username }}</div>
+                    </div>
+                    <div class="mb-3" style="padding: 1.2rem; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%); border-radius: 10px; border-left: 5px solid #8b5cf6;">
+                        <div style="font-size: 0.75rem; color: #6b7280; font-weight: 900; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Date de Publication</div>
+                        <div style="font-weight: 900; color: #8b5cf6;">{{ article.created_at|date:"d M Y" }}</div>
+                    </div>
+                    <div class="mb-3" style="padding: 1.2rem; background: linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%); border-radius: 10px; border-left: 5px solid #ec4899;">
+                        <div style="font-size: 0.75rem; color: #6b7280; font-weight: 900; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Statistiques</div>
+                        <div class="d-flex gap-2">
+                            <span class="badge-custom" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.12) 0%, rgba(236, 72, 153, 0.08) 100%); color: #db2777; border-color: rgba(236, 72, 153, 0.3);">❤️ {{ article.likes.count }}</span>
+                            <span class="badge-custom" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%); color: var(--primary); border-color: rgba(99, 102, 241, 0.3);">💬 {{ article.total_comments }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);">
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 0.75rem;">
+                        <a href="{% url 'article_list' %}" class="btn btn-outline-primary" style="font-weight: 900;">← Tous les Articles</a>
+                        {% if user.is_authenticated and user == article.author %}
+                            <a href="{% url 'edit_article' article.pk %}" class="btn btn-warning" style="font-weight: 900;">✏️ Modifier</a>
+                            <a href="{% url 'delete_article' article.pk %}" class="btn btn-danger" style="font-weight: 900;">🗑️ Supprimer</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Modifier l'Article - Interactive Blog{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-container" style="background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); padding: 3rem; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); pointer-events: none;"></div>
+                
+                <div class="mb-5" style="position: relative; z-index: 1;">
+                    <h1 style="margin-bottom: 0.5rem; font-size: 2.3rem;">✏️ Modifier l'Article</h1>
+                    <p style="color: var(--text-secondary); font-size: 1.05rem; font-weight: 600;">Mettez à jour votre contenu et le partager avec la communauté</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate style="position: relative; z-index: 1;">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        {% for error in form.non_field_errors %}
+                            <div class="alert alert-danger" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%); border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 1rem;">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.title.id_for_label }}" class="form-label" style="color: #1f2937;">📝 Titre de l'Article</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.content.id_for_label }}" class="form-label" style="color: #1f2937;">📄 Contenu de l'Article</label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.content.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.image.id_for_label }}" class="form-label" style="color: #1f2937;">🖼️ Image de Couverture (Optionnel)</label>
+                        {% if article.image %}
+                            <div class="mb-3" style="padding: 1.2rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%); border-radius: 10px; border: 2px solid rgba(16, 185, 129, 0.2);">
+                                <div style="font-weight: 700; color: #047857; margin-bottom: 0.75rem; font-size: 0.85rem; text-transform: uppercase;">✅ Image actuelle</div>
+                                <img src="{{ article.image.url }}" alt="Current Cover" style="max-width: 200px; border-radius: 8px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);">
+                            </div>
+                        {% endif %}
+                        <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%); padding: 1.5rem; border: 2px dashed rgba(99, 102, 241, 0.3); border-radius: 10px;">
+                            {{ form.image }}
+                        </div>
+                        {% if form.image.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.image.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap" style="margin-top: 2rem;">
+                        <button type="submit" class="btn btn-warning" style="font-weight: 900; padding: 1rem 2rem;">💾 Enregistrer les Modifications</button>
+                        <a href="{% url 'article_detail' article.pk %}" class="btn btn-outline-primary" style="font-weight: 900; padding: 1rem 2rem;">← Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

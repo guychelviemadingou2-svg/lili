@@ -1,0 +1,71 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}S'inscrire - Interactive Blog{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="form-container" style="background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); padding: 3rem; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color); position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%); pointer-events: none;"></div>
+                
+                <div class="text-center mb-5" style="position: relative; z-index: 1;">
+                    <h1 style="font-size: 2.3rem; margin-bottom: 0.5rem;">📝 Créer un Compte</h1>
+                    <p style="color: var(--text-secondary); font-weight: 600; font-size: 1.05rem;">Rejoignez notre communauté de blogueurs passionnés</p>
+                </div>
+
+                <form method="post" novalidate style="position: relative; z-index: 1;">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        {% for error in form.non_field_errors %}
+                            <div class="alert alert-danger" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%); border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 1rem;">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.username.id_for_label }}" class="form-label" style="color: #1f2937;">👤 Nom d'utilisateur</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.email.id_for_label }}" class="form-label" style="color: #1f2937;">✉️ Adresse Email</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label" style="color: #1f2937;">🔑 Mot de Passe</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.password1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label" style="color: #1f2937;">🔐 Confirmer le Mot de Passe</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <div class="text-danger small" style="margin-top: 0.5rem; font-weight: 700;">❌ {{ form.password2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-4" style="font-weight: 900; padding: 1rem; font-size: 1rem; letter-spacing: 0.5px;">🚀 S'inscrire</button>
+                </form>
+
+                <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0;">
+
+                <div class="text-center" style="position: relative; z-index: 1;">
+                    <p style="color: var(--text-secondary); font-weight: 600; margin-bottom: 1rem;">Vous avez déjà un compte?</p>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary w-100" style="font-weight: 900;">🔐 Se Connecter</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
